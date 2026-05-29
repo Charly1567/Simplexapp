@@ -4,7 +4,7 @@
  * Permite que la aplicación se instale en el móvil y funcione completamente sin conexión (offline).
  */
 
-const CACHE_NAME = 'simplex-go-standalone-v1';
+const CACHE_NAME = 'simplex-go-standalone-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

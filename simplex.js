@@ -175,7 +175,7 @@ class SimplexSolver {
         pivotCol: -1,
         pivotRow: -1,
         pivotValue: null,
-        description: 'Fase 1: Configuración inicial para minimizar la suma de variables artificiales.'
+        description: 'Phase 1: initial tableau for minimizing the sum of artificial variables.'
       });
 
       // Ejecutar simplex para la Fase 1
@@ -251,8 +251,8 @@ class SimplexSolver {
         pivotRow: -1,
         pivotValue: null,
         description: hasArtificial 
-          ? 'Fase 2: Región factible encontrada. Eliminamos las variables artificiales y restauramos la función objetivo Z original.' 
-          : 'Fase Única: Iniciamos la resolución con el tablero simplex estándar.'
+          ? 'Phase 2: feasible region found. Artificial variables are removed and the original objective function is restored.' 
+          : 'Single phase: the standard simplex tableau is ready.'
       });
 
       // Ejecutar simplex core para la Fase 2
@@ -282,7 +282,7 @@ class SimplexSolver {
 
     // Verificar si la última iteración fue no acotada
     const lastIter = iterations[iterations.length - 1];
-    if (lastIter.description.includes('no acotado') || lastIter.description.includes('ilimitado')) {
+    if (lastIter.description.includes('no acotado') || lastIter.description.includes('ilimitado') || lastIter.description.includes('Unbounded')) {
       result.status = 'unbounded';
       result.optimalValue = null;
       return result;
@@ -428,7 +428,7 @@ class SimplexSolver {
           pivotCol: pivotCol,
           pivotRow: -1,
           pivotValue: null,
-          description: `¡Problema no acotado detectado! La columna de la variable entrante **${colHeaders[pivotCol]}** no tiene coeficientes positivos para aplicar la razón mínima. El valor de Z puede crecer infinitamente.`
+          description: `Unbounded problem detected. The entering variable **${colHeaders[pivotCol]}** has no positive coefficients for the minimum-ratio test, so Z can grow indefinitely.`
         });
         return { success: false, reason: 'unbounded' };
       }
@@ -447,7 +447,7 @@ class SimplexSolver {
         pivotCol: pivotCol,
         pivotRow: pivotRow,
         pivotValue: pivotValue,
-        description: `Paso ${iterations.length}: La variable **${enteringVar}** entra a la base reemplazando a **${leavingVar}** (Fila ${pivotRow + 1}, Columna ${pivotCol + 1}). El elemento pivote es **${this.cleanNumber(pivotValue)}**.`
+        description: `Iteration ${iterations.length}: **${enteringVar}** enters the basis and replaces **${leavingVar}** (row ${pivotRow + 1}, column ${pivotCol + 1}). Pivot element: **${this.cleanNumber(pivotValue)}**.`
       });
 
       // 3. Realizar el Pivoteo (Operaciones de fila de Gauss-Jordan)
@@ -492,8 +492,8 @@ class SimplexSolver {
       pivotRow: -1,
       pivotValue: null,
       description: phase === 1 
-        ? '¡Fase 1 completada! Se ha minimizado la suma de variables artificiales.'
-        : '¡Solución óptima encontrada! No existen coeficientes positivos en la fila de costos reducidos (Z).'
+        ? 'Phase 1 completed. The sum of artificial variables has been minimized.'
+        : 'Optimal solution found. No positive reduced costs remain in the Z row.'
     });
 
     return { success: true };

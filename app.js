@@ -222,8 +222,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sol = state.solution;
 
     // Ajustar el subtítulo
-    const goalText = sol.goal === 'max' ? 'Maximización' : 'Minimización';
-    document.getElementById('results-subtitle').innerText = `${goalText} con ${state.numVars} variables y ${state.numConstraints} restricciones`;
+    const goalText = sol.goal === 'max' ? 'Maximization' : 'Minimization';
+    document.getElementById('results-subtitle').innerText = `${goalText} problem with ${state.numVars} variables and ${state.numConstraints} constraints`;
 
     // 1. Configurar estado y tarjetas de resumen
     const statusContainer = document.getElementById('solution-status-container');
@@ -235,15 +235,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (sol.status === 'optimal') {
       statusContainer.classList.add('alert-success');
-      statusText.innerHTML = '<strong>¡Solución Óptima Encontrada!</strong>';
+      statusText.innerHTML = '<strong>The optimal solution is:</strong>';
       optimalZValue.innerText = sol.optimalValue.toFixed(4).replace(/\.?0+$/, ''); // Eliminar ceros sobrantes
     } else if (sol.status === 'unbounded') {
       statusContainer.classList.add('alert-warning');
-      statusText.innerHTML = '<strong>¡Problema No Acotado!</strong> El área de soluciones factibles no tiene límites en la dirección óptima.';
-      optimalZValue.innerText = '∞';
+      statusText.innerHTML = '<strong>Unbounded problem.</strong> The objective value can grow without a finite limit.';
+      optimalZValue.innerText = 'Infinity';
     } else { // infeasible
       statusContainer.classList.add('alert-danger');
-      statusText.innerHTML = '<strong>¡Sin Solución Factible!</strong> No existe ningún punto que cumpla todas las restricciones simultáneamente.';
+      statusText.innerHTML = '<strong>No feasible solution.</strong> No point satisfies all constraints at the same time.';
       optimalZValue.innerText = 'N/A';
     }
 
@@ -256,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.className = `var-card ${v.isBasic ? 'basic' : ''}`;
       
       const roundedVal = sol.status === 'optimal' ? v.value : 'N/A';
-      const statusLabel = v.isBasic ? 'Variable Básica (En la base)' : 'Variable No Básica (Cero)';
+      const statusLabel = v.isBasic ? 'Basic variable' : 'Non-basic variable';
 
       card.innerHTML = `
         <span class="var-card-name">${v.name}</span>
@@ -271,20 +271,20 @@ document.addEventListener('DOMContentLoaded', () => {
     slacksGrid.innerHTML = '';
 
     if (sol.slacks.length === 0) {
-      slacksGrid.innerHTML = '<p class="text-muted" style="grid-column: 1/-1; text-align: center; font-size: 13px;">No se requirieron variables de holgura o exceso.</p>';
+      slacksGrid.innerHTML = '<p class="text-muted" style="grid-column: 1/-1; text-align: center; font-size: 13px;">No slack or surplus variables were required.</p>';
     } else {
       sol.slacks.forEach(s => {
         const card = document.createElement('div');
         card.className = `var-card ${s.isBasic ? 'basic' : ''}`;
         
         const roundedVal = sol.status === 'optimal' ? s.value : 'N/A';
-        const typeLabel = s.name.startsWith('s') ? 'Holgura (Recurso no usado)' : 'Exceso (Sobre el mínimo)';
-        const statusLabel = s.isBasic ? 'Básica' : 'No Básica (0)';
+        const typeLabel = s.name.startsWith('s') ? 'Slack' : 'Surplus';
+        const statusLabel = s.isBasic ? 'Basic' : 'Non-basic';
 
         card.innerHTML = `
           <span class="var-card-name">${s.name}</span>
           <span class="var-card-val">${roundedVal}</span>
-          <span class="var-card-type">${typeLabel} • ${statusLabel}</span>
+          <span class="var-card-type">${typeLabel} - ${statusLabel}</span>
         `;
         slacksGrid.appendChild(card);
       });
@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const step = steps[currentIdx];
 
     // Actualizar indicador
-    stepIndicator.innerText = `Paso ${currentIdx} de ${steps.length - 1}`;
+    stepIndicator.innerText = `Iteration ${currentIdx} of ${steps.length - 1}`;
     
     // Habilitar/Deshabilitar botones de navegación
     btnPrevStep.disabled = currentIdx === 0;
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Cabecera (Thead)
     const thead = document.createElement('thead');
-    let headerRow = '<tr><th>Base</th>';
+    let headerRow = '<tr><th>BFS</th>';
     step.colHeaders.forEach(col => {
       // Reemplazar subíndices de variables para mejor legibilidad estética
       const styledCol = col.replace(/(\d+)/g, '<sub>$1</sub>');
@@ -403,8 +403,8 @@ document.addEventListener('DOMContentLoaded', () => {
     tbodyVariables.innerHTML = '';
 
     if (sol.status !== 'optimal' || !sol.sensitivity) {
-      tbodyConstraints.innerHTML = '<tr><td colspan="4" class="text-muted" style="text-align: center;">El análisis de sensibilidad solo está disponible para soluciones óptimas factibles.</td></tr>';
-      tbodyVariables.innerHTML = '<tr><td colspan="3" class="text-muted" style="text-align: center;">El análisis de sensibilidad solo está disponible para soluciones óptimas factibles.</td></tr>';
+      tbodyConstraints.innerHTML = '<tr><td colspan="4" class="text-muted" style="text-align: center;">Sensitivity analysis is available only for feasible optimal solutions.</td></tr>';
+      tbodyVariables.innerHTML = '<tr><td colspan="3" class="text-muted" style="text-align: center;">Sensitivity analysis is available only for feasible optimal solutions.</td></tr>';
       return;
     }
 
@@ -414,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Limpiar representación visual del rango
       const lower = c.rangeLower === '0' ? '0' : c.rangeLower;
       tr.innerHTML = `
-        <td><strong>Restricción ${c.index}</strong> (&ge; / &le; / =)</td>
+        <td><strong>Constraint ${c.index}</strong></td>
         <td>${c.rhs}</td>
         <td><strong style="color: ${c.shadowPrice !== 0 ? 'var(--color-emerald)' : 'var(--text-muted)'};">${c.shadowPrice}</strong></td>
         <td>[${lower}, ${c.rangeUpper}]</td>
