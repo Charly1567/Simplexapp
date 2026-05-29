@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Simplex GO! - Solucionador Inteligente</title>
+  <meta name="description" content="Solucionador del Método Simplex premium para dispositivos móviles. Resuelve problemas paso a paso con gráficos interactivos y análisis de sensibilidad.">
+  <meta name="theme-color" content="#08111f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Simplex GO">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Fondo con degradado animado y partículas difuminadas -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <h1>Simplex<span>GO!</span></h1>
+      </div>
+      <button id="btn-theme-toggle" class="icon-btn" aria-label="Cambiar tema">
+        <!-- Sol (icono de luz) -->
+        <svg id="icon-sun" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Luna (icono de noche) -->
+        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main class="app-main">
+      <!-- VISTA 1: CONFIGURACIÓN INICIAL -->
+      <section id="view-setup" class="card fade-in">
+        <div class="card-header">
+          <h2>Nuevo Problema</h2>
+          <p>Define las dimensiones básicas de tu modelo de programación lineal.</p>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Objetivo de Optimización</label>
+            <div class="radio-toggle-group">
+              <label class="radio-toggle">
+                <input type="radio" name="opt-goal" value="max" checked>
+                <span>Maximizar (MAX)</span>
+              </label>
+              <label class="radio-toggle">
+                <input type="radio" name="opt-goal" value="min">
+                <span>Minimizar (MIN)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="number-selectors">
+            <div class="form-group text-center">
+              <label for="num-vars">Variables de Decisión</label>
+              <div class="counter-input">
+                <button type="button" class="btn-counter" onclick="adjustValue('num-vars', -1)">−</button>
+                <input type="number" id="num-vars" value="2" min="1" max="8" readonly>
+                <button type="button" class="btn-counter" onclick="adjustValue('num-vars', 1)">+</button>
+              </div>
+            </div>
+
+            <div class="form-group text-center">
+              <label for="num-constraints">Restricciones</label>
+              <div class="counter-input">
+                <button type="button" class="btn-counter" onclick="adjustValue('num-constraints', -1)">−</button>
+                <input type="number" id="num-constraints" value="2" min="1" max="10" readonly>
+                <button type="button" class="btn-counter" onclick="adjustValue('num-constraints', 1)">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-next-setup" class="btn btn-primary btn-block">
+            Continuar a los Coeficientes
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- VISTA 2: EDICIÓN DE VALORES -->
+      <section id="view-editor" class="card hidden fade-in">
+        <div class="card-header flex-header">
+          <button id="btn-back-to-setup" class="btn-back" aria-label="Volver">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <div>
+            <h2>Ingresar Coeficientes</h2>
+            <p>Completa la función objetivo y las restricciones.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <form id="simplex-form">
+            <!-- Sección Función Objetivo -->
+            <div class="editor-section">
+              <h3 class="section-title">Función Objetivo (Z)</h3>
+              <div id="objective-container" class="equation-row">
+                <!-- Se llenará dinámicamente con JS -->
+              </div>
+            </div>
+
+            <!-- Sección Restricciones -->
+            <div class="editor-section">
+              <h3 class="section-title">Restricciones</h3>
+              <div id="constraints-container">
+                <!-- Se llenará dinámicamente con JS -->
+              </div>
+              <div class="non-negativity-badge">
+                <span>Nota: Condición de no negatividad aplicada automáticamente (xᵢ ≥ 0)</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-emerald btn-block">
+              Resolver Problema
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="10 8 16 12 10 16 10 8"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VISTA 3: RESULTADOS -->
+      <section id="view-results" class="card hidden fade-in">
+        <div class="card-header flex-header">
+          <button id="btn-back-to-editor" class="btn-back" aria-label="Volver">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <div>
+            <h2>Resultados y Análisis</h2>
+            <p id="results-subtitle">Problema de Programación Lineal Resuelto</p>
+          </div>
+        </div>
+
+        <div class="card-tabs">
+          <button class="tab-btn active" onclick="switchTab('tab-summary')">Resumen</button>
+          <button class="tab-btn" onclick="switchTab('tab-steps')">Paso a Paso</button>
+          <button class="tab-btn" id="btn-tab-graph" onclick="switchTab('tab-graph')">Gráfico 2D</button>
+          <button class="tab-btn" onclick="switchTab('tab-sensitivity')">Sensibilidad</button>
+        </div>
+
+        <div class="card-body">
+          <!-- TAB 1: RESUMEN DE LA SOLUCIÓN -->
+          <div id="tab-summary" class="tab-content active-content">
+            <div id="solution-status-container" class="status-badge alert-success">
+              <span id="solution-status-text">¡Solución Óptima Encontrada!</span>
+            </div>
+
+            <!-- Gran tarjeta de valor óptimo Z -->
+            <div class="optimal-z-card">
+              <span class="z-label">Valor Óptimo (Z)</span>
+              <span id="optimal-z-value" class="z-value">0.00</span>
+            </div>
+
+            <h3 class="section-title-sm">Variables de Decisión</h3>
+            <div id="variables-summary-grid" class="variables-grid">
+              <!-- JS agregará las tarjetas de variables -->
+            </div>
+
+            <h3 class="section-title-sm">Variables de Holgura / Exceso</h3>
+            <div id="slack-summary-grid" class="variables-grid">
+              <!-- JS agregará las holguras -->
+            </div>
+          </div>
+
+          <!-- TAB 2: SOLUCIÓN PASO A PASO (TABLEROS SIMPLEX) -->
+          <div id="tab-steps" class="tab-content">
+            <div class="steps-navigator">
+              <button id="btn-prev-step" class="btn-nav" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Anterior
+              </button>
+              <span id="step-indicator">Paso 0 de 0</span>
+              <button id="btn-next-step" class="btn-nav">
+                Siguiente
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+
+            <!-- Explicación del paso actual -->
+            <div class="step-explanation-box">
+              <p id="step-explanation-text">Inicializando el tablero simplex estándar...</p>
+            </div>
+
+            <!-- Contenedor del tablero (tabla responsiva) -->
+            <div class="tableau-scroll-wrapper">
+              <table id="simplex-tableau" class="tableau-table">
+                <thead>
+                  <!-- JS llenará -->
+                </thead>
+                <tbody>
+                  <!-- JS llenará -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Leyenda de colores del tablero -->
+            <div class="tableau-legend">
+              <div class="legend-item"><span class="legend-dot color-entering"></span><span>Variable Entrante</span></div>
+              <div class="legend-item"><span class="legend-dot color-leaving"></span><span>Variable Saliente</span></div>
+              <div class="legend-item"><span class="legend-dot color-pivot"></span><span>Elemento Pivote</span></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: GRÁFICO 2D -->
+          <div id="tab-graph" class="tab-content">
+            <div class="graph-container">
+              <canvas id="graph-canvas" width="600" height="600"></canvas>
+            </div>
+            <div class="graph-legend">
+              <div class="legend-item"><span class="legend-line line-constraint"></span><span>Líneas de Restricción</span></div>
+              <div class="legend-item"><span class="legend-box box-feasible"></span><span>Región Factible</span></div>
+              <div class="legend-item"><span class="legend-dot dot-optimal"></span><span>Punto Óptimo</span></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: ANÁLISIS DE SENSIBILIDAD -->
+          <div id="tab-sensitivity" class="tab-content">
+            <h3 class="section-title-sm">Análisis de las Restricciones (Recursos)</h3>
+            <div class="table-scroll-wrapper-sm">
+              <table class="sensitivity-table">
+                <thead>
+                  <tr>
+                    <th>Restricción</th>
+                    <th>Valor Lado Derecho (RHS)</th>
+                    <th>Precio Sombra</th>
+                    <th>Rango Permisible</th>
+                  </tr>
+                </thead>
+                <tbody id="sensitivity-constraints-tbody">
+                  <!-- Llenado dinámico -->
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="section-title-sm" style="margin-top: 20px;">Coeficientes de la Función Objetivo</h3>
+            <div class="table-scroll-wrapper-sm">
+              <table class="sensitivity-table">
+                <thead>
+                  <tr>
+                    <th>Variable</th>
+                    <th>Coeficiente Actual</th>
+                    <th>Rango Permisible</th>
+                  </tr>
+                </thead>
+                <tbody id="sensitivity-variables-tbody">
+                  <!-- Llenado dinámico -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>© 2026 Simplex GO! • Funciona 100% Sin Conexión</p>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="simplex.js"></script>
+  <script src="grapher.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Registro del service worker para PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker registrado correctamente.', reg.scope))
+          .catch(err => console.log('Fallo al registrar Service Worker.', err));
+      });
+    }
+
+    // Función auxiliar para ajustar los contadores de variables/restricciones
+    function adjustValue(id, delta) {
+      const input = document.getElementById(id);
+      let val = parseInt(input.value) + delta;
+      if (val >= parseInt(input.min) && val <= parseInt(input.max)) {
+        input.value = val;
+        // Lanzar evento change para que el controlador app.js se entere
+        const event = new Event('change');
+        input.dispatchEvent(event);
+      }
+    }
+  </script>
+</body>
+</html>
